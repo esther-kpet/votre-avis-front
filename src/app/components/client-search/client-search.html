@@ -1,0 +1,86 @@
+<div class="client-search-container">
+  <div class="section-header">
+    <h2>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Rechercher un client
+    </h2>
+  </div>
+
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Search by email..."
+      [(ngModel)]="searchQuery"
+      (input)="onSearchChange()"
+      class="search-input"
+    />
+    <button class="show-all" (click)="showAllClients()">Tout voir</button>
+  </div>
+
+  <div *ngIf="filteredClients().length > 0; else noResults">
+    <div class="clients-list">
+      <button
+        class="client-item"
+        *ngFor="let client of filteredClients(); trackBy: trackById"
+        (click)="selectClient(client)"
+        [title]="client.email"
+      >
+        <div class="client-avatar">{{ client.email.charAt(0).toUpperCase() }}</div>
+        <div class="client-info">
+          <p class="client-email">{{ client.email }}</p>
+          <p class="client-id" *ngIf="client.id">ID: {{ client.id }}</p>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <ng-template #noResults>
+    <div class="no-results" *ngIf="searchQuery() !== ''">
+      <p>No clients found matching your search</p>
+    </div>
+    <div class="no-results" *ngIf="searchQuery() === ''">
+      <p>No clients available.</p>
+    </div>
+  </ng-template>
+
+  <button class="create-btn" (click)="toggleCreateForm()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    {{ showCreateForm() ? 'Cancel' : 'Créer un nouveau client' }}
+  </button>
+
+  <div *ngIf="showCreateForm()">
+    <div class="create-form">
+      <h3>New Client</h3>
+      <input
+        type="email"
+        placeholder="Enter email address"
+        [(ngModel)]="newClientEmail"
+        class="form-input"
+      />
+      <button
+        class="submit-btn"
+        (click)="createNewClient()"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'Creating...' : 'Create Client' }}
+      </button>
+      <p class="error-message" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <br>
+    <h4>Quick Links</h4>
+    <ul>
+      <!-- <li><a href="#/clients">Clients</a></li>
+      <li><a href="#/sentiments">Sentiments</a></li>
+      <li><a href="#/reports">Reports</a></li>
+      <li><a href="#/settings">Settings</a></li> -->
+    </ul>
+  </div>
+</div>

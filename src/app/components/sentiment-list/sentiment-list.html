@@ -1,0 +1,59 @@
+<div class="list-container">
+  <div class="reviews-card">
+    <div class="card-header">
+      📊 Tous les avis
+      <span class="count">{{ sentiments().length }}</span>
+    </div>
+    <div class="stats-container">
+      <div class="stat-item positive">
+        <span class="stat-icon">😊</span>
+        <span class="stat-label">Positif</span>
+        <span class="stat-count">{{ getPositiveCount() }}</span>
+      </div>
+      <div class="stat-item negative">
+        <span class="stat-icon">😞</span>
+        <span class="stat-label">Négatif</span>
+        <span class="stat-count">{{ getNegativeCount() }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      @if (isLoading()) {
+        <div class="loading">Loading reviews...</div>
+      } @else if (sentiments().length === 0) {
+        <div class="empty-state">
+          <p>Aucun avis pour le moment. Soumettez votre premier avis!</p>
+        </div>
+      } @else {
+        <div class="reviews-grid">
+          @for (sentiment of sentiments(); track sentiment.id) {
+            <div class="review-card" [ngClass]="sentiment.type">
+              <div class="review-header">
+                <span class="sentiment-icon">{{ getSatisfactionIcon(sentiment.type) }}</span>
+                <span class="sentiment-label">{{ getSatisfactionLabel(sentiment.type) }}</span>
+                @if (sentiment.client && sentiment.client.email) {
+                  <span class="client-email">{{ sentiment.client.email }}</span>
+                }
+              </div>
+              <div class="review-actions">
+                <button
+                  class="delete-btn"
+                  (click)="deleteSentiment(sentiment.id)"
+                  [disabled]="isLoading()"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div class="message error">{{ errorMessage() }}</div>
+      }
+      @if (successMessage()) {
+        <div class="message success">{{ successMessage() }}</div>
+      }
+    </div>
+  </div>
+</div>

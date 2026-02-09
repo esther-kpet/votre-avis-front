@@ -1,0 +1,72 @@
+<div class="form-container">
+  <div *ngIf="selectedClient(); else noClient">
+    <div class="sentiment-card">
+      <div class="card-header">Avons-nous été utile?</div>
+      <div class="card-body">
+        <div class="client-display">
+          <div class="client-tag">
+            <div class="avatar-small">{{ selectedClient()!.email.charAt(0).toUpperCase() }}</div>
+            <div class="client-details">
+              <p class="label">Client</p>
+              <p class="email">{{ selectedClient()!.email }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="type-selector">
+          <button 
+            [class.active]="sentimentType() === 'POSITIF'"
+            (click)="sentimentType.set('POSITIF')"
+            class="sentiment-btn satisfied-btn"
+            aria-pressed="{{ sentimentType() === 'POSITIF' }}"
+            aria-label="Satisfied"
+          >
+            <span class="emoji">
+              <!-- Thumbs up SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" role="img" aria-hidden="true">
+                <title>Thumbs up</title>
+                <path fill="currentColor" d="M2 21h4V9H2v12zm20-11.5c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L13.17 2 7.59 7.59C7.22 7.95 7 8.45 7 9v9c0 1.1.9 2 2 2h7c.82 0 1.54-.5 1.84-1.22L22 9.5c.09-.25.14-.52.14-.8z"/>
+              </svg>
+            </span>
+            <span>Yes</span>
+          </button>
+          <button 
+            [class.active]="sentimentType() === 'NEGATIF'"
+            (click)="sentimentType.set('NEGATIF')"
+            class="sentiment-btn not-satisfied-btn"
+            aria-pressed="{{ sentimentType() === 'NEGATIF' }}"
+            aria-label="Not satisfied"
+          >
+            <span class="emoji">
+              <!-- Thumbs down SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" role="img" aria-hidden="true">
+                <title>Thumbs down</title>
+                <path fill="currentColor" d="M22 3h-4v12h4V3zM2 14.5c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L10.83 22 16.41 16.41C16.78 16.05 17 15.55 17 15v-9c0-1.1-.9-2-2-2H8c-.82 0-1.54.5-1.84 1.22L2 14.5c-.09.25-.14.52-.14.8z"/>
+              </svg>
+            </span>
+            <span>No</span>
+          </button>
+        </div>
+
+        <button 
+          (click)="submitSentiment()" 
+          [disabled]="isLoading()"
+          class="submit-btn"
+        >
+          {{ isLoading() ? 'Submitting...' : 'Soumettre' }}
+        </button>
+
+        <div class="message error" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+        <div class="message success" *ngIf="successMessage()">{{ successMessage() }}</div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noClient>
+    <div class="sentiment-card">
+      <div class="card-body empty-state">
+        <p>Veuillez d'abord sélectionner un client</p>
+      </div>
+    </div>
+  </ng-template>
+</div>

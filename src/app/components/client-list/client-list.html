@@ -1,0 +1,20 @@
+<div class="client-list">
+  <h2>Liste des clients</h2>
+  
+  <table *ngIf="clients.length > 0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let client of clients">
+        <td>{{ client.id }}</td>
+        <td>{{ client.email }}</td>
+      </tr>
+    </tbody>
+  </table>
+  
+  <p *ngIf="clients.length === 0">Aucun client trouvé.</p>
+</div>
