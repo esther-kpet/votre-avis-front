@@ -8,7 +8,7 @@ import { Client } from '../models/client';
 })
 export class ClientService {
   // URL de ton backend Spring Boot
-  private apiUrl = 'http://localhost:8080/api/clients';
+  private apiUrl = 'http://localhost:8080/api/v1/clients';
 
   constructor(private http: HttpClient) { }
 

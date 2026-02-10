@@ -21,6 +21,7 @@ export class ClientSearchComponent implements OnInit {
   showCreateForm = signal(false);
   isLoading = signal(false);
   errorMessage = signal('');
+  successMessage = signal('');
 
   constructor(private clientService: ClientService) {}
 
@@ -100,27 +101,40 @@ export class ClientSearchComponent implements OnInit {
 
     const newClient: Client = { email };
     this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     this.clientService.createClient(newClient).subscribe({
       next: (createdClient) => {
-        // ✅ CORRECTION 4 : Vérifie le client créé avant de l'ajouter
+        console.log('Réponse du serveur:', createdClient);
+        // ✅ Si le serveur retourne le client créé
         if (createdClient && createdClient.email) {
           this.clients.update(clients => [...clients, createdClient]);
-          this.filteredClients.set([createdClient]);
           this.newClientEmail.set('');
           this.showCreateForm.set(false);
-          this.errorMessage.set('');
           this.isLoading.set(false);
+          this.successMessage.set('Client créé avec succès ! ✓');
+          setTimeout(() => this.successMessage.set(''), 5000);
           this.clientSelected.emit(createdClient);
         } else {
-          console.error('Client créé invalide:', createdClient);
-          this.errorMessage.set('Invalid client data received');
-          this.isLoading.set(false);
+          // ✅ Si le serveur retourne null/undefined, recharger la liste des clients
+          console.warn('Le serveur n\'a pas retourné le client créé, rechargement de la liste...');
+          this.newClientEmail.set('');
+          this.showCreateForm.set(false);
+          this.loadClients();
+          this.successMessage.set('Client créé avec succès ! ✓');
+          setTimeout(() => this.successMessage.set(''), 5000);
         }
       },
       error: (error) => {
-        console.error('Error creating client:', error);
-        this.errorMessage.set('Failed to create client');
+        console.error('Erreur lors de la création du client:', error);
+        if (error.status === 0) {
+          this.errorMessage.set('Erreur de connexion au serveur. Vérifiez que le backend est en cours d\'exécution sur http://localhost:8080');
+        } else if (error.error?.message) {
+          this.errorMessage.set(`Erreur serveur: ${error.error.message}`);
+        } else {
+          this.errorMessage.set(`Erreur HTTP ${error.status}: ${error.statusText}`);
+        }
         this.isLoading.set(false);
       }
     });

@@ -9,6 +9,11 @@
     </h2>
   </div>
 
+  <!-- Message de succès -->
+  <div class="success-notification" *ngIf="successMessage()">
+    {{ successMessage() }}
+  </div>
+
   <div class="search-box">
     <input
       type="text"
@@ -69,7 +74,9 @@
       >
         {{ isLoading() ? 'Creating...' : 'Create Client' }}
       </button>
-      <p class="error-message" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+      <p class="error-message" *ngIf="errorMessage()">
+        <strong>Erreur :</strong> {{ errorMessage() }}
+      </p>
     </div>
   </div>
 

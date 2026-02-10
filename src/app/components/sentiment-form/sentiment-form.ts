@@ -1,6 +1,7 @@
 import { Component, signal, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SentimentService } from '../../services/sentiment';
+import { SentimentEventService } from '../../services/sentiment-event.service';
 import { Client } from '../../models/client';
 import { Sentiment } from '../../models/sentiment';
 
@@ -21,7 +22,10 @@ export class SentimentFormComponent {
   errorMessage = signal('');
   successMessage = signal('');
 
-  constructor(private sentimentService: SentimentService) {}
+  constructor(
+    private sentimentService: SentimentService,
+    private sentimentEventService: SentimentEventService
+  ) {}
 
   submitSentiment() {
     const client = this.selectedClient();
@@ -43,8 +47,7 @@ export class SentimentFormComponent {
 
     this.sentimentService.createSentiment(sentiment).subscribe({
       next: (created) => {
-        this.sentimentCreated.emit(created);
-        this.sentimentType.set('POSITIF');
+        this.sentimentCreated.emit(created);        this.sentimentEventService.emitSentimentCreated(created);        this.sentimentType.set('POSITIF');
         this.successMessage.set('Avis ajouté avec succès ! ✓');
         this.isLoading.set(false);
         setTimeout(() => this.successMessage.set(''), 3000);

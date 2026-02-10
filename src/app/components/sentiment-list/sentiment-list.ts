@@ -1,8 +1,10 @@
-import { Component, signal, OnInit, input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, signal, OnInit, input, SimpleChanges, OnChanges, OnDestroy, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SentimentService } from '../../services/sentiment';
+import { SentimentEventService } from '../../services/sentiment-event.service';
 import { Sentiment } from '../../models/sentiment';
 import { Client } from '../../models/client';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-sentiment-list',
@@ -11,15 +13,25 @@ import { Client } from '../../models/client';
   templateUrl: './sentiment-list.html',
   styleUrls: ['./sentiment-list.css']
 })
-export class SentimentListComponent implements OnInit, OnChanges {
+export class SentimentListComponent implements OnInit, OnChanges, OnDestroy {
   selectedClient = input<Client | null>(null);
 
   sentiments = signal<Sentiment[]>([]);
   isLoading = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
+  private pollingSubscription: Subscription | null = null;
+  private sentimentEventSubscription: Subscription | null = null;
 
-  constructor(private sentimentService: SentimentService) {}
+  constructor(
+    private sentimentService: SentimentService,
+    private sentimentEventService: SentimentEventService
+  ) {
+    // Reload sentiments immediately when a new sentiment is created
+    this.sentimentEventSubscription = this.sentimentEventService.sentimentCreated$.subscribe(() => {
+      this.loadSentimentsImmediately();
+    });
+  }
 
   ngOnInit() {
     this.loadSentiments();
@@ -31,37 +43,47 @@ export class SentimentListComponent implements OnInit, OnChanges {
     }
   }
 
+  loadSentimentsImmediately() {
+    // Always load all sentiments, regardless of selected client
+    this.sentimentService.getAllSentiments().subscribe({
+      next: (data) => {
+        this.sentiments.set(data);
+      },
+      error: (error) => {
+        console.error('Error loading sentiments:', error);
+      }
+    });
+  }
+
   loadSentiments() {
-    const client = this.selectedClient();
+    // Stop previous polling if it exists
+    if (this.pollingSubscription) {
+      this.pollingSubscription.unsubscribe();
+    }
     
     this.isLoading.set(true);
     
-    if (!client || !client.id) {
-      // Load all sentiments if no client is selected
-      this.sentimentService.getAllSentiments().subscribe({
-        next: (data) => {
-          this.sentiments.set(data);
-          this.isLoading.set(false);
-        },
-        error: (error) => {
-          console.error('Error loading sentiments:', error);
-          this.sentiments.set([]);
-          this.isLoading.set(false);
-        }
-      });
-    } else {
-      // Load sentiments for specific client
-      this.sentimentService.getSentimentsByClientId(client.id).subscribe({
-        next: (data) => {
-          this.sentiments.set(data);
-          this.isLoading.set(false);
-        },
-        error: (error) => {
-          console.error('Error loading sentiments:', error);
-          this.sentiments.set([]);
-          this.isLoading.set(false);
-        }
-      });
+    // Always poll all sentiments, regardless of selected client (every 2 seconds)
+    this.pollingSubscription = this.sentimentService.pollAllSentiments(2000).subscribe({
+      next: (data) => {
+        this.sentiments.set(data);
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading sentiments:', error);
+        this.sentiments.set([]);
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    // Clean up subscriptions when component is destroyed
+    if (this.pollingSubscription) {
+      this.pollingSubscription.unsubscribe();
+    }
+    if (this.sentimentEventSubscription) {
+      this.sentimentEventSubscription.unsubscribe();
     }
   }
 
@@ -92,6 +114,10 @@ export class SentimentListComponent implements OnInit, OnChanges {
 
   getSatisfactionIcon(type: string): string {
     return type === 'POSITIF' ? '😊' : '😞';
+  }
+
+  getTotalCount(): number {
+    return this.sentiments().length;
   }
 
   getSatisfactionLabel(type: string): string {

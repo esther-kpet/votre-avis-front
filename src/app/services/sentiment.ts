@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, interval } from 'rxjs';
 import { Sentiment } from '../models/sentiment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SentimentService {
-  private apiUrl = 'http://localhost:8080/api/sentiments';
+  private apiUrl = 'http://localhost:8080/api/v1/sentiments';
 
   constructor(private http: HttpClient) { }
 
@@ -46,5 +46,47 @@ export class SentimentService {
   // Get sentiments by client ID
   getSentimentsByClientId(clientId: number): Observable<Sentiment[]> {
     return this.http.get<Sentiment[]>(`${this.apiUrl}/client/${clientId}`);
+  }
+
+  // Poll all sentiments with interval (in milliseconds)
+  pollAllSentiments(intervalMs: number = 5000): Observable<Sentiment[]> {
+    return new Observable(observer => {
+      // Initial fetch
+      this.getAllSentiments().subscribe({
+        next: (data) => observer.next(data),
+        error: (error) => observer.error(error)
+      });
+
+      // Set up polling
+      const subscription = interval(intervalMs).subscribe(() => {
+        this.getAllSentiments().subscribe({
+          next: (data) => observer.next(data),
+          error: (error) => observer.error(error)
+        });
+      });
+
+      return () => subscription.unsubscribe();
+    });
+  }
+
+  // Poll sentiments by client ID with interval (in milliseconds)
+  pollSentimentsByClientId(clientId: number, intervalMs: number = 5000): Observable<Sentiment[]> {
+    return new Observable(observer => {
+      // Initial fetch
+      this.getSentimentsByClientId(clientId).subscribe({
+        next: (data) => observer.next(data),
+        error: (error) => observer.error(error)
+      });
+
+      // Set up polling
+      const subscription = interval(intervalMs).subscribe(() => {
+        this.getSentimentsByClientId(clientId).subscribe({
+          next: (data) => observer.next(data),
+          error: (error) => observer.error(error)
+        });
+      });
+
+      return () => subscription.unsubscribe();
+    });
   }
 }
