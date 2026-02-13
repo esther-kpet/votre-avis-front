@@ -99,6 +99,16 @@ export class ClientSearchComponent implements OnInit {
       return;
     }
 
+    // Vérifier si le client existe déjà
+    const clientExists = this.clients().some(client => 
+      client && client.email && client.email.toLowerCase() === email.toLowerCase()
+    );
+    
+    if (clientExists) {
+      this.errorMessage.set('Désolé, ce client existe déjà');
+      return;
+    }
+
     const newClient: Client = { email };
     this.isLoading.set(true);
     this.errorMessage.set('');

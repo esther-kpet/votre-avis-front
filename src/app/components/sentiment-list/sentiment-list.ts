@@ -113,7 +113,8 @@ export class SentimentListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getSatisfactionIcon(type: string): string {
-    return type === 'POSITIF' ? '😊' : '😞';
+    const normalizedType = type ? type.toUpperCase() : '';
+    return normalizedType === 'POSITIF' || normalizedType === 'POSITIVE' ? '😊' : '😞';
   }
 
   getTotalCount(): number {
@@ -121,14 +122,21 @@ export class SentimentListComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getSatisfactionLabel(type: string): string {
-    return type === 'POSITIF' ? 'POSITIF' : 'NEGATIF';
+    const normalizedType = type ? type.toUpperCase() : '';
+    return normalizedType === 'POSITIF' || normalizedType === 'POSITIVE' ? 'POSITIF' : 'NEGATIF';
   }
 
   getPositiveCount(): number {
-    return this.sentiments().filter(s => s.type === 'POSITIF').length;
+    return this.sentiments().filter(s => {
+      const normalizedType = s.type ? s.type.toUpperCase() : '';
+      return normalizedType === 'POSITIF' || normalizedType === 'POSITIVE';
+    }).length;
   }
 
   getNegativeCount(): number {
-    return this.sentiments().filter(s => s.type === 'NEGATIF').length;
+    return this.sentiments().filter(s => {
+      const normalizedType = s.type ? s.type.toUpperCase() : '';
+      return normalizedType === 'NEGATIF' || normalizedType === 'NEGATIVE';
+    }).length;
   }
 }
